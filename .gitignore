@@ -16,6 +16,10 @@
 # regenerated on demand, so it does not belong in the repository.
 scripts/ca.crt
 
+### Internal working notes ###
+# Candid architecture assessment, kept out of the public repository.
+DESIGN-FLAWS.md
+
 ### Build output ###
 target/
 build/
