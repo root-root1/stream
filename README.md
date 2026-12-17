@@ -118,7 +118,7 @@ Open `http://localhost:3000/?movieId=<uuid>` to play a movie directly.
 | `GET` | `/api/v1/movies` | all movies |
 | `GET` | `/api/v1/movies/{movieId}` | one movie |
 | `GET` | `/api/v1/movies/genre/{genre}` | `ACTION COMEDY FANTASY DRAMA HORROR THRILLER ROMANCE DOCUMENTARY ANIMATION SCI_FI` |
-| `GET` | `/api/v1/movies/search?title=` | see the known issue below |
+| `GET` | `/api/v1/movies/search?title=` | case-insensitive title contains |
 
 ```bash
 curl -X POST localhost:8081/api/v1/movies \
@@ -158,16 +158,23 @@ selection per rendition or automatic, speed, scrubbing with buffer indicator,
 volume, fullscreen, picture-in-picture, a stats overlay, keyboard shortcuts and
 remembered preferences. See `player/README.md`.
 
+## Error handling
+
+Each consuming service configures a `DefaultErrorHandler`: failed records are
+retried with an exponential back-off (1s, 2s, 4s, 8s, capped at 15s total) and
+then republished to `<topic>.DLT` rather than discarded. Records that failed to
+deserialize are forwarded as raw bytes, since the payload is usually the only
+clue to the cause.
+
+Dead-letter topics in use: `video.uploaded.DLT`, `video.encoded.DLT`.
+
 ## Known issues
 
 - **No authentication.** Any caller who knows a movie id can obtain a playing
   stream, and `GET /api/v1/movies` publishes the ids. Signing keeps the bucket
   private; it does not decide who may watch.
-- **`GET /api/v1/movies/search`** annotates `title` as `@PathVariable` though it
-  is a query parameter, so the endpoint cannot currently be called successfully.
-- **Poison Kafka records are dropped.** The listeners retry 9 times with a zero
-  interval and no dead-letter topic, so an unprocessable event is lost.
-- **`hlsUrl`** published on `video.encoded` is built region-less and unsigned.
-  Nothing consumes it; `masterPlaylistKey` is what streaming uses.
+- **`hls_url` is not directly playable.** It addresses the master playlist in a
+  private bucket, so it identifies the object but cannot be opened as-is;
+  playback goes through streaming-services, which signs each request.
 - Behind a TLS-terminating proxy, set `server.forward-headers-strategy` so
   rewritten playlist links stay `https`.

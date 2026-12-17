@@ -44,7 +44,7 @@ public class ContentController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<MovieResponse>> searchMovies(@PathVariable String title) {
+    public ResponseEntity<List<MovieResponse>> searchMovies(@RequestParam String title) {
         return ResponseEntity.ok(contentService.searchMovie(title));
     }
 }

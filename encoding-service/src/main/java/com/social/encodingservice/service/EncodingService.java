@@ -30,6 +30,9 @@ public class EncodingService {
     @Value("${aws.s3.bucket-name}")
     private String bucketName;
 
+    @Value("${spring.cloud.aws.region.static}")
+    private String region;
+
     @Value("${ffmpeg.path}")
     private String ffmpegPath;
 
@@ -73,7 +76,14 @@ public class EncodingService {
             uploadEncodedFileToS3(String.format("%s/encoded", jobPath), encodedPrefix);
             log.info("All encoded files uploaded to S3");
             String masterPlaylistKey = String.format("%s/master.m3u8", encodedPrefix);
-            String hlsUrl = String.format("https://%s.s3.amazonaws.com/%s", bucketName, masterPlaylistKey);
+            // Region-qualified endpoint. The region-less form resolves only for
+            // us-east-1 and otherwise relies on a redirect, which not every client
+            // follows. content-service persists this as the movie's hls_url, so it
+            // has to address the object correctly. It is not a playable URL on its
+            // own: the bucket is private, and playback goes through
+            // streaming-services, which signs each request.
+            String hlsUrl = String.format(
+                    "https://%s.s3.%s.amazonaws.com/%s", bucketName, region, masterPlaylistKey);
             VideoEncodedEvent encodedEvent = VideoEncodedEvent.builder()
                     .movieId(event.getMovieId())
                     .hlsUrl(hlsUrl)
