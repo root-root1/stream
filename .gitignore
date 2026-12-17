@@ -1,0 +1,68 @@
+### Secrets and local configuration ###
+# Patterns without a leading slash apply in every subdirectory, so these cover
+# content-service/.env, player/.env.local and anything added later. Each module
+# repeats them in its own .gitignore as well, so a module stays safe if it is
+# ever moved or extracted into its own repository.
+.env
+.env.*
+!.env.example
+!.env.local.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# Elasticsearch CA fetched by scripts/tunnel.sh cert - machine-specific and
+# regenerated on demand, so it does not belong in the repository.
+scripts/ca.crt
+
+### Build output ###
+target/
+build/
+!**/src/main/**/target/
+!**/src/test/**/target/
+!**/src/main/**/build/
+!**/src/test/**/build/
+.mvn/wrapper/maven-wrapper.jar
+
+### Node / Next.js (player) ###
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+### Scratch and runtime ###
+tmp/
+logs/
+*.log
+
+### IDE ###
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/nbdist/
+/.nb-gradle/
+
+### OS ###
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+desktop.ini
+
+### Spring Initializr leftovers ###
+HELP.md

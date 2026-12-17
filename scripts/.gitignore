@@ -1,0 +1,11 @@
+### Secrets and local configuration ###
+# tunnel.sh reads .env for TUNNEL_HOST / TUNNEL_USER / TUNNEL_KEY.
+.env
+.env.*
+!.env.example
+
+# Downloaded by ./tunnel.sh cert - machine-specific, fetch it rather than commit it.
+ca.crt
+
+*.pem
+*.key
